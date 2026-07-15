@@ -1,0 +1,5 @@
+interface:
+  display_name: "自动整理小红书选题"
+  short_description: "看素材、找近期对标、自然改写并完整写入飞书"
+  default_prompt: "Use $xhs-topic-organizer-skill to inspect these material folders, find five matching Xiaohongshu benchmarks per set, and write verified records to my Feishu Base."
+

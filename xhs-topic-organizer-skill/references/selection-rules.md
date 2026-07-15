@@ -1,0 +1,63 @@
+# Selection And Writing Rules
+
+## Material Classification
+
+Describe observable facts before aesthetic labels:
+
+1. Garment category and silhouette.
+2. Length, neckline, sleeves, fabric, color and pattern.
+3. Shoes, bag, hosiery, jewelry and hair.
+4. Indoor or outdoor scene, background and light.
+5. Full-body, sitting, walking, close-up or interaction pose.
+6. Mood as the final layer.
+
+If one image is ambiguous, inspect more files or video frames. Never infer a qipao,
+long dress or short skirt from mood alone.
+
+## Search Terms
+
+Each term should contain two or three accurate dimensions:
+
+```text
+品类/版型 + 场景
+颜色/材质 + 氛围
+服装 + 姿势/拍照
+```
+
+Terms should be broad enough to return results but must not contradict the material.
+
+## Candidate Scoring
+
+Use this decision order rather than a blind numeric score:
+
+1. Clothing and silhouette match.
+2. Scene and pose match.
+3. Mood and account fit.
+4. Published within six months.
+5. Likes and collects are strong relative to the result set.
+
+A lower-engagement post may win when its visual match is substantially better.
+
+## Real Data
+
+Open the detail page. Tags must come from the source. When no public tags exist and the
+body contains no hashtags, use exactly `无公开标签（正文无#标签）`.
+
+## Natural Rewriting
+
+Good:
+
+- 白衬衫配蓝鞋，整套一下就轻了
+- 黑裙配丝袜，不用多说就很有画面
+- 这条短裙很适合坐在窗边拍
+
+Avoid:
+
+- 氛围感拉满
+- 一键封神
+- 轻松拿捏高级感
+- 绝美爆棚
+
+The reason field should name the matching garment, scene or pose. It should also disclose
+meaningful differences instead of pretending every benchmark is a perfect match.
+

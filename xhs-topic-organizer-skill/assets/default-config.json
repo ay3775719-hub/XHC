@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "benchmarks_per_material": 5,
+  "material_groups_per_batch": 2,
+  "search_terms_per_material": 2,
+  "preferred_max_age_days": 183,
+  "platform": "xiaohongshu",
+  "no_public_tags_text": "无公开标签（正文无#标签）",
+  "feishu": {
+    "base_url": "https://my.feishu.cn/wiki/NpDKwlf6wi6ZswkwxwucWkE7ntf?table=tblGwhANFK3KF8oq&view=vewIojQz0C",
+    "base_token": "SlfublPwmaNFBysoIDVcnvmen4g",
+    "table_id": "tblGwhANFK3KF8oq",
+    "fields": {
+      "source_title": "fldZmHVYWl",
+      "keyword_direction": "fldc8RJO7D",
+      "likes": "flda5wtKvb",
+      "collects": "fldHstorUk",
+      "publish_date": "fldRMRb1Wv",
+      "author": "fldrntHcd4",
+      "formula_type": "fldj3fOUwp",
+      "why_fit": "fldsKExt7T",
+      "rewritten_title": "fldEY9SO8V",
+      "material_description": "flddJ7TpB1",
+      "priority": "fldRb4vh72",
+      "source_url": "fld4VOiTWX",
+      "real_tags": "fldfE4dpZ8",
+      "cover_url": "fldSNPFFM7",
+      "benchmark_cover_attachment": "fldp8uvH0g",
+      "material_cover_attachment": "fldjFPgshU"
+    }
+  }
+}
+
