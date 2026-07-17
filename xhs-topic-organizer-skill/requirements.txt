@@ -1,2 +1,2 @@
-# No external Python dependencies. The support scripts use only the standard library.
-
+# No external Python dependencies. JavaScript runtime packages are pinned in package.json
+# and installed into .runtime/ by scripts/bootstrap.py.

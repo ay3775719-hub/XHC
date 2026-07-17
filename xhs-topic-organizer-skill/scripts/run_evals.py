@@ -17,6 +17,11 @@ def main() -> int:
         root / "SKILL.md",
         root / "AGENTS.md",
         root / "assets" / "default-config.json",
+        root / "package.json",
+        root / "scripts" / "bootstrap.py",
+        root / "scripts" / "tool_runner.py",
+        root / "scripts" / "xhs_client.py",
+        root / "scripts" / "feishu_client.py",
         root / "scripts" / "run_pipeline.py",
         root / "evals" / "xhs-topic-organizer-skill.eval.md",
     ]
@@ -27,6 +32,8 @@ def main() -> int:
         skill_text.startswith("---\n"),
         "name: xhs-topic-organizer-skill" in skill_text,
         "# /xhs-topic-organizer-skill" in skill_text,
+        "Required Skills" not in skill_text,
+        "version: 3.0.0" in skill_text,
         len(skill_text.splitlines()) < 500,
     ]
     if all(checks):
@@ -40,4 +47,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

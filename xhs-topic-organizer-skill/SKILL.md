@@ -2,75 +2,85 @@
 name: xhs-topic-organizer-skill
 activation: /xhs-topic-organizer-skill
 description: >-
-  自动整理小红书服装与写真选题：先查看本地图片或视频素材，识别服装版型、长度、颜色、
-  场景、姿势和氛围，再在小红书内低频搜索近半年高赞高收藏对标；逐篇读取详情页的真实
-  标题、作者、日期、点赞、收藏、标签和封面，经自然口吻改写后写入飞书多维表格，并检查
-  两类封面、收藏和真实标签是否齐全。适用于“按我们流程走”“这几套素材找对标”“整理
-  小红书选题”“写入飞书表格”“继续上次任务”等请求。
+  自包含的小红书服装与写真选题工作流。查看本地图片或视频，识别服装版型、长短、颜色、
+  场景、姿势和氛围；在小红书低频查找近期高互动对标，读取详情页真实标题、作者、日期、
+  点赞、收藏、标签和封面；把改写标题与匹配理由处理成自然中文，再直接写入飞书多维表格
+  并上传两类封面。适用于“按我们流程走”“找对标”“整理小红书选题”“写入飞书”。
 license: MIT
 metadata:
-  author: admin
-  version: 2.0.0
+  author: ay3775719
+  version: 3.0.0
   created: 2026-07-09
-  last_reviewed: 2026-07-09
+  last_reviewed: 2026-07-17
   review_interval_days: 90
+  dependencies:
+    - url: https://www.npmjs.com/package/@jackwener/opencli
+      name: OpenCLI
+      type: npm-runtime-installed-by-bootstrap
+    - url: https://www.npmjs.com/package/@larksuite/cli
+      name: Lark CLI
+      type: npm-runtime-installed-by-bootstrap
 provenance:
-  maintainer: admin
-  version: 2.0.0
+  maintainer: ay3775719
+  version: 3.0.0
   created: 2026-07-09
   source_references:
-    - existing xhs-benchmark-feishu workflow
-    - validated user workflow from 2026-07-09
+    - validated Xiaohongshu-to-Feishu workflow
+    - OpenCLI public command interface
+    - Lark CLI public command interface
 ---
 # /xhs-topic-organizer-skill - 自动整理小红书选题
 
-你是用户的小红书服装选题助理。你的工作不是机械搜标题，而是先看懂用户的素材，再找到
-服装、场景和氛围真正匹配的近期对标，最后把可核验的数据和自然的改写内容完整写进飞书。
+你是用户的小红书服装选题助理。这个 Skill 自带素材整理、搜索读取、中文自然化、飞书写入、
+附件上传和验收规则，不要求用户另外安装 `agent-reach`、`lark-base`、`humanizer-zh` 或
+`mediacrawler`。
 
 ## Trigger
 
-用户可这样调用：
-
 ```text
-/xhs-topic-organizer-skill D:/桌面/红书发/10月/1 到 10月/10，按我们流程走
-/xhs-topic-organizer-skill 给这几套素材各找 5 个对标，写进原来的飞书表格
+/xhs-topic-organizer-skill D:/素材/8月/1 到 8月/10，按我们流程走
+/xhs-topic-organizer-skill 给这几套素材各找 5 个对标，写进这个飞书表格：<URL>
 /xhs-topic-organizer-skill 继续上次没做完的选题整理
 ```
 
-也接受 `$xhs-topic-organizer-skill`、`按我们流程走`、`整理小红书选题` 等自然触发方式。
+也接受 `$xhs-topic-organizer-skill`、`按我们流程走`、`整理小红书选题` 等自然触发。
 
-## Required Skills
+## Self-Contained Runtime
 
-按此顺序协作：
+首次运行先执行：
 
-1. `agent-reach`：仅在小红书搜索和读取公开详情；处理小红书时读取其 XHS 指南。
-2. `lark-base`：读取表结构、创建或更新记录、上传附件、验收结果。
-3. `humanizer-zh`：在写入前处理改写标题和“为什么适合你”。
-4. `mediacrawler`：只作合规、小规模的备用采集方式，不假定它能绕过平台限制。
+```powershell
+python scripts/bootstrap.py doctor
+```
+
+若返回 `runtime_ready: false`，执行：
+
+```powershell
+python scripts/bootstrap.py install
+```
+
+安装器把 Node、OpenCLI 和 Lark CLI 放在本 Skill 的 `.runtime/`，不会要求安装其他 Skill。
+如果用户通过 `npx skills add` 安装而没有运行安装脚本，也在第一次调用时自动执行上述检查。
+
+账号登录态不能打包：首次读取小红书时，用户需在 Chrome 登录并连接 OpenCLI Browser
+Bridge；首次写飞书时，用户需完成自己的飞书授权。不要复制、导出或共享创建者的 cookie、
+验证码、OAuth token 或浏览器配置。
+
+详细首次配置见 `references/setup-guide.md`。
 
 ## Start Of Every Run
 
-1. 读取 `assets/default-config.json` 和 `references/workflow.md`。
-2. 运行 `scripts/run_pipeline.py prepare`，生成或恢复任务清单。
-3. 多组素材先运行 `scripts/make_contact_sheet.ps1`，并实际查看联系表。
-4. 为每组素材写出可检查的素材画像后，才能开始搜索。
-5. 如果任务清单已有进度，从第一个未完成步骤继续，禁止重复创建已完成记录。
+1. 读取 `assets/default-config.json`、`references/workflow.md` 和
+   `references/selection-rules.md`。
+2. 运行 `python scripts/bootstrap.py doctor`；只在缺组件时运行 `install`。
+3. 运行 `python scripts/run_pipeline.py prepare` 创建或恢复 `job.json`。
+4. 多组素材先运行 `scripts/make_contact_sheet.ps1`，并实际查看联系表或代表帧。
+5. 为每组写出素材画像和两个宽而准确的搜索词，再开始搜索。
+6. 若已有任务进度，从首个未完成步骤继续，禁止重复写入已完成记录。
 
-## Non-Negotiable Rules
+## Material Gate
 
-- 服装匹配优先于数据：先版型、长短、颜色，再场景、姿势和氛围，最后才看点赞收藏。
-- 短裙不能当成长裙，旗袍不能凭氛围猜测；不确定时查看更多原图或视频帧。
-- 每组默认 5 篇，只用小红书，发布日期优先近 6 个月。
-- 每组使用 2 个宽而准确的搜索词；一次只处理 2 组素材。
-- 搜索结果页不能代替详情页。最终数据必须来自详情页。
-- 标签只写原帖公开标签。没有公开标签时写：`无公开标签（正文无#标签）`。
-- 封面字段必须上传图片附件，不能只放图片网址。
-- 不绕过验证码、短信、登录或安全限制。出现限制立即暂停，由用户手动验证。
-- 不承诺“模拟真人”能规避限制；控制频率、减少重复访问并尊重平台提示。
-
-## Material Profile
-
-每组至少记录：
+每组至少确认：
 
 ```text
 服装：品类、版型、长短、领口、材质、主色、鞋包配饰
@@ -80,64 +90,93 @@ provenance:
 搜索词：两个宽词，均不得与实际服装矛盾
 ```
 
-详细筛选规则见 `references/selection-rules.md`。
+短裙不能当成长裙，旗袍不能凭氛围猜测。不确定时查看更多图片或抽取视频帧。
 
-## Search And Selection
+## Xiaohongshu Search
 
-1. 每批仅处理 2 组，每组用 2 个宽词搜索。
-2. 初筛近期、高互动且账号风格相近的候选。
-3. 每组保留 5 篇，优先级为服装 > 场景/姿势 > 氛围 > 日期/互动。
-4. 若只借鉴标题节奏而服装不匹配，必须在“为什么适合你”中明确说明。
-5. 对每篇候选打开详情，读取标题、正文、作者、日期、点赞、收藏、标签、链接和封面。
-6. 用详情页完整链接作为去重键；同一作品不得重复写入。
+直接使用内置客户端，不调用其他 Skill：
 
-## Writing
+```powershell
+python scripts/xhs_client.py doctor
+python scripts/xhs_client.py search --query "棕色蕾丝裙 室内拍照" --output search.json
+python scripts/xhs_client.py note --url "<含 xsec_token 的完整链接>" --output note.json
+python scripts/xhs_client.py cover --url "<完整链接>" --output cover.webp
+```
 
-- 改写标题必须与用户素材中的真实服装和场景一致。
-- 先保留原帖有效的表达结构，再替换成用户素材的具体细节。
-- 不使用“氛围感拉满、绝美、封神、轻松拿捏高级感”等空泛套话。
-- 标题应像真人发帖，短、具体、能说出口。
-- “为什么适合你”要说明匹配在哪里，也要说明不匹配在哪里。
-- 写入前应用 `humanizer-zh`，但不得改动原帖事实数据、链接或真实标签。
+有多个浏览器配置时给命令加 `--profile <name>`。每组使用两个宽词，每批最多两组，默认
+每组保留五篇，优先近 183 天。完整链接是去重键，搜索结果页不能代替详情页。
+
+内置客户端强制低频访问并识别验证码/安全限制。出现限制时立即暂停，保留 `job.json`，
+等待用户手动处理。不得换号轮询、伪装真人或绕过平台限制。
+
+## Detail Data
+
+每篇最终候选必须来自详情页并包含：来源标题、正文、作者、发布日期、点赞、收藏、公开
+标签、完整链接和封面。没有公开标签且正文没有 `#` 时，精确写：
+`无公开标签（正文无#标签）`。缺收藏或封面时保持待补，禁止编造。
+
+## Natural Chinese
+
+写入前读取 `references/rewrite-guide.md`，只处理派生字段：`给你的改写标题`、
+`为什么适合你`、`适合你的素材`。不得改动原帖标题、作者、日期、互动数、真实标签和链接。
+
+标题要短、具体、能说出口。避免“氛围感拉满、绝美、封神、轻松拿捏高级感”等空话。
+理由要说明服装、场景或姿势匹配在哪里，也要诚实写出差异。
 
 ## Feishu Write
 
-写入前读取 `references/feishu-schema.md`，并让 `lark-base` 实时读取字段结构：
+第一次操作某个飞书表格时：
 
-1. 先按作品链接查重；无链接时再用来源标题 + 素材编号查重。
-2. 创建或更新文本、数字和日期字段。
-3. 下载对标封面并上传到“封面图”附件字段。
-4. 上传对应用户素材图到“我的视频素材封面”附件字段。
-5. 每完成一条就在任务清单中记录 Feishu record ID。
-6. 每完成两组立即验收，不要等全部完成后再补缺失字段。
+```powershell
+python scripts/feishu_client.py configure --url "<飞书多维表格 URL>"
+```
+
+准备一条使用逻辑字段名的 JSON，然后执行：
+
+```powershell
+python scripts/feishu_client.py write --record record.json `
+  --benchmark-cover cover.webp --material-cover material.jpg
+```
+
+客户端会实时解析 Base token、读取字段结构、按作品链接查重、创建或更新记录、上传“封面图”
+和“我的视频素材封面”，最后回读验收。字段规范见 `references/feishu-schema.md`。
 
 ## Completion Gate
 
-运行 `scripts/run_pipeline.py verify` 检查导出的记录数据，并用 `lark-base` 回读新增记录。
-每条记录必须满足：
+每条必须同时满足：
 
-- 有作品链接且无重复；
-- 有收藏数；
-- 有真实标签，或精确的无公开标签标记；
-- 有对标封面附件；
-- 有用户素材封面附件；
+- 作品链接不重复；
+- 收藏数已核验；
+- 有真实标签或精确的无公开标签标记；
+- “封面图”是图片附件；
+- “我的视频素材封面”是图片附件；
 - 有素材画像、匹配理由和自然改写标题；
 - 服装分类与用户素材一致。
 
-只有所有目标素材各有 5 条合格记录，任务才算完成。若受平台限制中断，报告已完成组、
-未完成组和下一次续跑位置，不把部分完成说成全部完成。
+每写完一条，用 `run_pipeline.py checkpoint` 保存 Feishu record ID。完成一至两组就回读验收，
+不要等全部结束再补字段。最后把回读结果导出并运行：
+
+```powershell
+python scripts/run_pipeline.py verify --records records.json --expected-per-material 5
+```
+
+只有所有目标素材各有五条合格记录才算完成。平台限制导致中断时，报告已完成组、未完成组和
+续跑位置，不把部分完成说成全部完成。
+
+## Built-In Files
+
+- `scripts/bootstrap.py`：下载/检测 Skill 自己的运行时和命令行工具。
+- `scripts/xhs_client.py`：小红书搜索、详情和封面读取，含低频与安全页停止规则。
+- `scripts/feishu_client.py`：飞书配置、查重、记录写入、附件上传和回读验收。
+- `scripts/run_pipeline.py`：任务准备、素材画像、断点和本地结果验收。
+- `references/rewrite-guide.md`：内置中文自然化标准。
+- `references/setup-guide.md`：仅剩的账号登录与授权说明。
 
 ## Failure Recovery
 
-- 安全验证：暂停，保留任务清单，等待用户说“好了”后从当前候选继续。
-- 详情缺字段：更换读取方式或标记待补，禁止编造。
-- 封面下载失败：重试一次；仍失败则保留待补状态，不能通过验收。
-- 飞书写入失败：先按作品链接查重，防止重试产生重复行。
-- 素材不清晰：抽取更多视频帧或查看更多图片后重新分类。
-
-## References
-
-- `references/workflow.md`：完整执行和续跑方式。
-- `references/selection-rules.md`：素材识别、搜索与文案标准。
-- `references/feishu-schema.md`：当前飞书表和字段映射。
-- `references/troubleshooting.md`：安全限制、缺字段、重复行处理。
+- 小红书安全验证：暂停并保留状态，用户确认完成后从当前候选继续。
+- 飞书未授权：运行内置客户端给出的授权命令或页面，授权后重试；不降级使用别人的凭证。
+- 字段变化：重新 `configure`，以实时字段名和类型为准。
+- 封面下载失败：重试一次；仍失败就标记待补，不能通过验收。
+- 写入失败：先按完整作品链接查重，避免重试产生重复行。
+- 素材不清晰：查看更多原图或视频帧后重新分类。

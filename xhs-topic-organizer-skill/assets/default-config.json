@@ -1,33 +1,37 @@
 {
-  "version": 1,
+  "version": 3,
   "benchmarks_per_material": 5,
   "material_groups_per_batch": 2,
   "search_terms_per_material": 2,
   "preferred_max_age_days": 183,
+  "minimum_request_interval_seconds": 3,
   "platform": "xiaohongshu",
   "no_public_tags_text": "无公开标签（正文无#标签）",
+  "runtime": {
+    "node_version": "22.23.1",
+    "opencli_version": "1.8.6",
+    "lark_cli_version": "1.0.70"
+  },
   "feishu": {
-    "base_url": "https://my.feishu.cn/wiki/NpDKwlf6wi6ZswkwxwucWkE7ntf?table=tblGwhANFK3KF8oq&view=vewIojQz0C",
-    "base_token": "SlfublPwmaNFBysoIDVcnvmen4g",
-    "table_id": "tblGwhANFK3KF8oq",
-    "fields": {
-      "source_title": "fldZmHVYWl",
-      "keyword_direction": "fldc8RJO7D",
-      "likes": "flda5wtKvb",
-      "collects": "fldHstorUk",
-      "publish_date": "fldRMRb1Wv",
-      "author": "fldrntHcd4",
-      "formula_type": "fldj3fOUwp",
-      "why_fit": "fldsKExt7T",
-      "rewritten_title": "fldEY9SO8V",
-      "material_description": "flddJ7TpB1",
-      "priority": "fldRb4vh72",
-      "source_url": "fld4VOiTWX",
-      "real_tags": "fldfE4dpZ8",
-      "cover_url": "fldSNPFFM7",
-      "benchmark_cover_attachment": "fldp8uvH0g",
-      "material_cover_attachment": "fldjFPgshU"
+    "base_url": "",
+    "_base_url_note": "首次运行 feishu_client.py configure --url 后保存在当前用户配置目录，不在共享 Skill 中保存个人授权。",
+    "field_names": {
+      "source_title": "来源标题",
+      "keyword_direction": "关键词/方向",
+      "likes": "点赞",
+      "collects": "收藏",
+      "publish_date": "发布时间",
+      "author": "对标账号",
+      "formula_type": "标题公式/类型",
+      "why_fit": "为什么适合你",
+      "rewritten_title": "给你的改写标题",
+      "material_description": "适合你的素材",
+      "priority": "优先级",
+      "source_url": "作品链接",
+      "real_tags": "真实标签",
+      "cover_url": "封面",
+      "benchmark_cover_attachment": "封面图",
+      "material_cover_attachment": "我的视频素材封面"
     }
   }
 }
-

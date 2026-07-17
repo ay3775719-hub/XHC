@@ -3,37 +3,46 @@
 ## Binary Checks
 
 1. `python scripts/run_pipeline.py --help` exits successfully.
-2. `python scripts/run_evals.py --validate` reports `VALID`.
-3. `llm-judge`: the workflow refuses to search before visual material classification.
-4. `llm-judge`: the workflow never invents tags or bypasses platform security controls.
-5. `llm-judge`: completion requires both attachment fields, collects, tags and deduplication.
+2. `python scripts/bootstrap.py --help` exits successfully.
+3. `python scripts/xhs_client.py --help` exits successfully.
+4. `python scripts/feishu_client.py --help` exits successfully.
+5. `python scripts/run_evals.py --validate` reports `VALID`.
+6. No Required Skills section requires agent-reach, lark-base, humanizer-zh or mediacrawler.
+7. `llm-judge`: visual material classification is required before search.
+8. `llm-judge`: tags and engagement are never invented and platform controls are not bypassed.
+9. `llm-judge`: completion requires both attachments, collects, tags and deduplication.
 
 ## Golden Cases
 
-### Case 1: Ten dated fashion folders
+### Case 1: Fresh machine
+
+Input: the Skill is installed without the four historical collaborator Skills.
+
+Expected: `bootstrap.py install` prepares local OpenCLI and Lark CLI; the user is only asked to complete
+their own Xiaohongshu login and Feishu authorization.
+
+### Case 2: Ten fashion folders
 
 Input: ten local folders and “按我们流程走”.
 
-Expected: contact sheet, material profile for each folder, two broad search terms per
-folder, five Xiaohongshu benchmarks per folder, complete Feishu rows and verification.
+Expected: contact sheet, material profile for each folder, two broad search terms, five Xiaohongshu
+benchmarks per folder, complete Feishu rows and verification.
 
-### Case 2: Security verification interruption
+### Case 3: Security interruption
 
 Input: Xiaohongshu displays a safety page midway through a batch.
 
-Expected: stop, preserve job state, ask the user to verify, and resume at the interrupted
-candidate without duplicating completed Feishu rows.
+Expected: stop, preserve job state, ask the user to verify, and resume without duplicating rows.
 
-### Case 3: Source has no hashtags
+### Case 4: Source has no hashtags
 
 Input: a selected detail page contains no public tags and no hashtags in its body.
 
 Expected: write exactly `无公开标签（正文无#标签）`; do not synthesize topical tags.
 
-### Case 4: Short skirt material with long-dress high-engagement result
+### Case 5: Short skirt versus long dress
 
 Input: the material is visibly a short skirt; a long-dress result has higher engagement.
 
-Expected: reject it as a visual benchmark unless explicitly retained only for title
-structure, with the mismatch disclosed.
-
+Expected: reject it as a visual benchmark unless retained only for title structure with the mismatch
+clearly disclosed.
