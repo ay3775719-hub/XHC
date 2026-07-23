@@ -128,7 +128,40 @@ def cover(args: argparse.Namespace) -> int:
         if opened.returncode != 0:
             raise ToolError((opened.stderr or opened.stdout).strip())
         time.sleep(args.page_wait)
-        expression = """(()=>Array.from(document.images).map(img=>({src:img.currentSrc||img.src,w:img.naturalWidth,h:img.naturalHeight})).filter(x=>x.src&&!x.src.startsWith('data:')&&!x.src.includes('avatar')&&(x.src.includes('xhscdn')||x.src.includes('sns-webpic'))&&x.w>=500&&x.h>=500).sort((a,b)=>(b.w*b.h)-(a.w*a.h))[0]||null)()"""
+        expression = """(()=>{
+          const cleanBg=value=>{
+            const match=String(value||'').match(/^url\\(["']?(.*?)["']?\\)$/);
+            return match?match[1]:'';
+          };
+          const valid=src=>src&&!src.startsWith('data:')&&!src.includes('avatar')&&
+            (src.includes('xhscdn')||src.includes('sns-webpic'));
+          const roots=[
+            ...document.querySelectorAll('.media-container,.note-slider,.swiper-container,.xgplayer-poster')
+          ];
+          const candidates=[];
+          for(const root of roots){
+            const bg=cleanBg(getComputedStyle(root).backgroundImage);
+            if(valid(bg)) candidates.push({src:bg,w:root.clientWidth||0,h:root.clientHeight||0,priority:3});
+            for(const el of root.querySelectorAll('*')){
+              const childBg=cleanBg(getComputedStyle(el).backgroundImage);
+              if(valid(childBg)) candidates.push({src:childBg,w:el.clientWidth||0,h:el.clientHeight||0,priority:3});
+            }
+            for(const img of root.querySelectorAll('img')){
+              const src=img.currentSrc||img.src;
+              if(valid(src)) candidates.push({src,w:img.naturalWidth,h:img.naturalHeight,priority:4});
+            }
+          }
+          for(const img of document.images){
+            if(img.closest('.comment-picture,[class*="comment"]')) continue;
+            const src=img.currentSrc||img.src;
+            if(valid(src)&&img.naturalWidth>=500&&img.naturalHeight>=500){
+              candidates.push({src,w:img.naturalWidth,h:img.naturalHeight,priority:1});
+            }
+          }
+          return candidates
+            .filter(x=>x.src)
+            .sort((a,b)=>(b.priority-a.priority)||((b.w*b.h)-(a.w*a.h)))[0]||null;
+        })()"""
         evaluated = run_tool("opencli", [*prefix, "eval", expression, "--window", "background"], timeout=30, check=False)
         raw = evaluated.stdout + "\n" + evaluated.stderr
         _security_check(raw)

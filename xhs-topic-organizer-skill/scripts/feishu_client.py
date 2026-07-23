@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
+import uuid
 from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import parse_qs, urlsplit
@@ -289,21 +291,37 @@ def write(args: argparse.Namespace) -> int:
         command.extend(["--record-id", record_id])
     command.extend(["--json", json.dumps(payload, ensure_ascii=False)])
     result = _lark(command)
-    record_id = record_id or _record_id(result)
+    record_id = record_id or _record_id(result) or _existing_record(config, str(record["source_url"]))
     if not record_id:
         raise ToolError("飞书写入成功响应中没有 record_id")
-    for logical, path in (
-        ("benchmark_cover_attachment", benchmark_cover),
-        ("material_cover_attachment", material_cover),
-    ):
-        _lark(
-            [
-                "base", "+record-upload-attachment", "--base-token", config["base_token"],
-                "--table-id", config["table_id"], "--record-id", record_id,
-                "--field-id", config["fields"][logical]["id"], "--file", str(path),
-            ],
-            timeout=300,
-        )
+    skill_root = Path(__file__).resolve().parent.parent
+    staging = skill_root / ".xhs-topic-organizer-upload"
+    staging.mkdir(parents=True, exist_ok=True)
+    staged_paths: list[Path] = []
+    try:
+        for logical, path in (
+            ("benchmark_cover_attachment", benchmark_cover),
+            ("material_cover_attachment", material_cover),
+        ):
+            staged = staging / f"{uuid.uuid4().hex}{path.suffix.lower()}"
+            shutil.copy2(path, staged)
+            staged_paths.append(staged)
+            relative = f"./{staged.relative_to(skill_root).as_posix()}"
+            _lark(
+                [
+                    "base", "+record-upload-attachment", "--base-token", config["base_token"],
+                    "--table-id", config["table_id"], "--record-id", record_id,
+                    "--field-id", config["fields"][logical]["id"], "--file", relative,
+                ],
+                timeout=300,
+            )
+    finally:
+        for staged in staged_paths:
+            staged.unlink(missing_ok=True)
+        try:
+            staging.rmdir()
+        except OSError:
+            pass
     readback = _readback(config, record_id)
     errors = _verify_readback(config, readback)
     report = {"ok": not errors, "record_id": record_id, "updated_existing": updated_existing, "errors": errors, "readback": readback}

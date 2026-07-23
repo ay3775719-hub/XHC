@@ -3,7 +3,11 @@
   "benchmarks_per_material": 5,
   "material_groups_per_batch": 2,
   "search_terms_per_material": 2,
+  "conditional_search_keywords": [
+    "姐感穿搭"
+  ],
   "preferred_max_age_days": 183,
+  "minimum_likes": 500,
   "minimum_request_interval_seconds": 3,
   "platform": "xiaohongshu",
   "no_public_tags_text": "无公开标签（正文无#标签）",

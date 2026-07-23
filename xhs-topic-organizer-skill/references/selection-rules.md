@@ -25,18 +25,26 @@ Each term should contain two or three accurate dimensions:
 ```
 
 Terms should be broad enough to return results but must not contradict the material.
+For mature, polished, cool or feminine materials, `姐感穿搭` is an approved expansion
+keyword. Combine it with an observable garment or scene, and do not use it for materials
+whose visual style does not support that direction.
 
 ## Candidate Scoring
 
-Use this decision order rather than a blind numeric score:
+Apply the hard filter first:
+
+- The detail-page like count must be at least 500.
+- Never write a post below 500 likes, even when its visual match is strong.
+- If fewer than five qualified posts remain, broaden the accurate search terms and keep
+  searching. Do not lower the threshold to fill the quota.
+
+Among qualified posts, use this decision order rather than a blind numeric score:
 
 1. Clothing and silhouette match.
 2. Scene and pose match.
 3. Mood and account fit.
 4. Published within six months.
 5. Likes and collects are strong relative to the result set.
-
-A lower-engagement post may win when its visual match is substantially better.
 
 ## Real Data
 
@@ -60,4 +68,3 @@ Avoid:
 
 The reason field should name the matching garment, scene or pose. It should also disclose
 meaningful differences instead of pretending every benchmark is a perfect match.
-

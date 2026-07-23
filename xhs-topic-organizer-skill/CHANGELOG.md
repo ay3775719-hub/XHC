@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.0.1 - 2026-07-23
+
+- Enforced a 500-like minimum using detail-page data.
+- Added conditional `姐感穿搭` search expansion for visually compatible materials.
+- Improved Xiaohongshu cover selection to avoid comment images.
+- Hardened Feishu attachment staging and post-write record lookup.
+
 ## 3.0.0 - 2026-07-17
 
 - Removed required Skill dependencies on agent-reach, lark-base, humanizer-zh and mediacrawler.
