@@ -9,9 +9,9 @@ description: >-
 license: MIT
 metadata:
   author: ay3775719
-  version: 3.0.0
+  version: 3.1.0
   created: 2026-07-09
-  last_reviewed: 2026-07-17
+  last_reviewed: 2026-07-24
   review_interval_days: 90
   dependencies:
     - url: https://www.npmjs.com/package/@jackwener/opencli
@@ -22,7 +22,7 @@ metadata:
       type: npm-runtime-installed-by-bootstrap
 provenance:
   maintainer: ay3775719
-  version: 3.0.0
+  version: 3.1.0
   created: 2026-07-09
   source_references:
     - validated Xiaohongshu-to-Feishu workflow
@@ -74,9 +74,11 @@ Bridge；首次写飞书时，用户需完成自己的飞书授权。不要复�
    `references/selection-rules.md`。
 2. 运行 `python scripts/bootstrap.py doctor`；只在缺组件时运行 `install`。
 3. 运行 `python scripts/run_pipeline.py prepare` 创建或恢复 `job.json`。
-4. 多组素材先运行 `scripts/make_contact_sheet.ps1`，并实际查看联系表或代表帧。
-5. 为每组写出素材画像和两个宽而准确的搜索词，再开始搜索。
-6. 若已有任务进度，从首个未完成步骤继续，禁止重复写入已完成记录。
+4. 运行 `python scripts/feishu_client.py history --output <job-dir>/history-before-write.json`
+   导出飞书全表历史笔记 ID；这一步必须在搜索和抓详情之前完成。
+5. 多组素材先运行 `scripts/make_contact_sheet.ps1`，并实际查看联系表或代表帧。
+6. 为每组写出素材画像和两个宽而准确的搜索词，再开始搜索。
+7. 若已有任务进度，从首个未完成步骤继续，禁止重复写入已完成记录。
 
 ## Material Gate
 
@@ -107,8 +109,9 @@ python scripts/xhs_client.py cover --url "<完整链接>" --output cover.webp
 
 有多个浏览器配置时给命令加 `--profile <name>`。每组使用两个宽词，每批最多两组，默认
 每组保留五篇，优先近 183 天，且详情页点赞不得低于 500。低于门槛的候选直接淘汰，
-不足五篇时继续用准确的宽词搜索，不得降低门槛凑数。完整链接是去重键，搜索结果页不能
-代替详情页。
+不足五篇时继续用准确的宽词搜索，不得降低门槛凑数。小红书稳定笔记 ID 是去重键；
+`xsec_token` 改变不代表新作品。候选必须与飞书全表历史索引比对，历史里抓过的作品直接
+淘汰，不再打开详情或写入。搜索结果页不能代替详情页。
 
 内置客户端强制低频访问并识别验证码/安全限制。出现限制时立即暂停，保留 `job.json`，
 等待用户手动处理。不得换号轮询、伪装真人或绕过平台限制。
@@ -133,6 +136,7 @@ python scripts/xhs_client.py cover --url "<完整链接>" --output cover.webp
 
 ```powershell
 python scripts/feishu_client.py configure --url "<飞书多维表格 URL>"
+python scripts/feishu_client.py history --output history-before-write.json
 ```
 
 准备一条使用逻辑字段名的 JSON，然后执行：
@@ -142,14 +146,15 @@ python scripts/feishu_client.py write --record record.json `
   --benchmark-cover cover.webp --material-cover material.jpg
 ```
 
-客户端会实时解析 Base token、读取字段结构、按作品链接查重、创建或更新记录、上传“封面图”
-和“我的视频素材封面”，最后回读验收。字段规范见 `references/feishu-schema.md`。
+客户端会实时解析 Base token、读取字段结构、按稳定笔记 ID 查重、创建或更新记录、上传
+“封面图”和“我的视频素材封面”，最后回读验收。同一笔记即使 URL token 不同也会拒绝
+新增。字段规范见 `references/feishu-schema.md`。
 
 ## Completion Gate
 
 每条必须同时满足：
 
-- 作品链接不重复；
+- 稳定笔记 ID 在本批次和飞书全表历史中均不重复；
 - 收藏数已核验；
 - 有真实标签或精确的无公开标签标记；
 - “封面图”是图片附件；
@@ -161,7 +166,8 @@ python scripts/feishu_client.py write --record record.json `
 不要等全部结束再补字段。最后把回读结果导出并运行：
 
 ```powershell
-python scripts/run_pipeline.py verify --records records.json --expected-per-material 5
+python scripts/run_pipeline.py verify --records records.json `
+  --history history-before-write.json --expected-per-material 5
 ```
 
 只有所有目标素材各有五条合格记录才算完成。平台限制导致中断时，报告已完成组、未完成组和
@@ -182,5 +188,5 @@ python scripts/run_pipeline.py verify --records records.json --expected-per-mate
 - 飞书未授权：运行内置客户端给出的授权命令或页面，授权后重试；不降级使用别人的凭证。
 - 字段变化：重新 `configure`，以实时字段名和类型为准。
 - 封面下载失败：重试一次；仍失败就标记待补，不能通过验收。
-- 写入失败：先按完整作品链接查重，避免重试产生重复行。
+- 写入失败：先按稳定笔记 ID 查重，避免 token 变化或重试产生重复行。
 - 素材不清晰：查看更多原图或视频帧后重新分类。
