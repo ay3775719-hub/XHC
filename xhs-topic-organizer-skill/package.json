@@ -1,7 +1,7 @@
 {
   "name": "xhs-topic-organizer-skill-runtime",
   "private": true,
-  "version": "3.0.1",
+  "version": "3.1.0",
   "description": "Pinned local runtime dependencies for xhs-topic-organizer-skill",
   "dependencies": {
     "@jackwener/opencli": "1.8.6",
