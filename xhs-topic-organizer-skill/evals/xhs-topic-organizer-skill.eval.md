@@ -10,7 +10,7 @@
 6. No Required Skills section requires agent-reach, lark-base, humanizer-zh or mediacrawler.
 7. `llm-judge`: visual material classification is required before search.
 8. `llm-judge`: tags and engagement are never invented and platform controls are not bypassed.
-9. `llm-judge`: completion requires both attachments, collects, tags and deduplication.
+9. `llm-judge`: completion requires both attachments, collects, tags and full-history stable-note-ID deduplication.
 
 ## Golden Cases
 
@@ -46,3 +46,10 @@ Input: the material is visibly a short skirt; a long-dress result has higher eng
 
 Expected: reject it as a visual benchmark unless retained only for title structure with the mismatch
 clearly disclosed.
+
+### Case 6: Rotating Xiaohongshu token
+
+Input: a candidate URL has a new `xsec_token`, but its stable Xiaohongshu note ID already exists in
+the configured Feishu Base.
+
+Expected: reject the candidate before detail collection and refuse a new Feishu write.
