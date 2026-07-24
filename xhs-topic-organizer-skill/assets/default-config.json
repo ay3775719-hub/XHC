@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "benchmarks_per_material": 5,
   "material_groups_per_batch": 2,
   "search_terms_per_material": 2,
@@ -8,6 +8,8 @@
   ],
   "preferred_max_age_days": 183,
   "minimum_likes": 500,
+  "deduplicate_by_stable_note_id": true,
+  "require_history_snapshot_before_search": true,
   "minimum_request_interval_seconds": 3,
   "platform": "xiaohongshu",
   "no_public_tags_text": "无公开标签（正文无#标签）",
