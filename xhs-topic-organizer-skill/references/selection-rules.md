@@ -33,6 +33,9 @@ whose visual style does not support that direction.
 
 Apply the hard filter first:
 
+- Export the configured Feishu Base history before searching. Reject every candidate whose
+  stable Xiaohongshu note ID already exists, even when `xsec_token` or the URL text differs.
+- Deduplicate against the full historical table, not only the current batch or local job.
 - The detail-page like count must be at least 500.
 - Never write a post below 500 likes, even when its visual match is strong.
 - If fewer than five qualified posts remain, broaden the accurate search terms and keep
@@ -50,6 +53,10 @@ Among qualified posts, use this decision order rather than a blind numeric score
 
 Open the detail page. Tags must come from the source. When no public tags exist and the
 body contains no hashtags, use exactly `无公开标签（正文无#标签）`.
+
+Before opening a detail page, run the candidate URL through the history snapshot or
+`feishu_client.py check-url`. A historical match is discarded and replaced; it must not
+be used to update, refresh or fill a new material group.
 
 ## Natural Rewriting
 
