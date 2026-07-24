@@ -14,6 +14,15 @@ python scripts/run_pipeline.py prepare --job-dir <job-dir> --folders <folder1> <
 复用同一个 job 目录会保留进度，并追加新素材。每组素材有 ASCII 稳定 ID，Windows 下所有
 断点命令都使用这个 ID，避免中文路径编码影响续跑。
 
+配置过飞书后，在任何搜索之前导出全表历史作品索引：
+
+```powershell
+python scripts/feishu_client.py history --output <job-dir>/history-before-write.json
+```
+
+候选以小红书稳定笔记 ID 去重，不以会变化的 `xsec_token` 去重。历史索引中的作品不再
+抓详情、不再下载封面，也不能换一个 token 后重复写入。
+
 ## 2. 查看素材
 
 多组图片先生成联系表并实际查看：
@@ -51,6 +60,14 @@ python scripts/xhs_client.py note --url "<完整链接>" --output <note.json>
 python scripts/xhs_client.py cover --url "<完整链接>" --output <cover.webp>
 ```
 
+打开详情前可以对单条候选做强制预检：
+
+```powershell
+python scripts/feishu_client.py check-url --url "<完整链接>"
+```
+
+返回 `duplicate: true` 时立即淘汰并换下一条。
+
 详情里收集标题、正文、作者、日期、点赞、收藏和公开标签。搜索摘要不能作为最终数据。没有
 公开标签且正文无 `#` 时使用精确的无标签标记。
 
@@ -87,7 +104,8 @@ python scripts/run_pipeline.py checkpoint --job-dir <job-dir> --material-id <id>
 把新记录回读结果保存为 JSON，运行：
 
 ```powershell
-python scripts/run_pipeline.py verify --records <records.json> --expected-per-material 5
+python scripts/run_pipeline.py verify --records <records.json> `
+  --history <job-dir>/history-before-write.json --expected-per-material 5
 ```
 
 本地通过后仍以飞书回读为最终证明，因为本地 JSON 不能证明附件已经被飞书接受。
