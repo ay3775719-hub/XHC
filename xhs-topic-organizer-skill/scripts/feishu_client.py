@@ -2,8 +2,8 @@
 """Configure, write, attach, and verify Feishu Base benchmark records.
 
 The client resolves a user-provided Base URL, maps live field names to logical names,
-deduplicates by the full Xiaohongshu URL, writes ordinary cells, uploads two local image
-attachments, and reads the record back before reporting success.
+deduplicates by Xiaohongshu's stable note ID, writes ordinary cells, uploads two local
+image attachments, and reads the record back before reporting success.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import sys
 import uuid
 from pathlib import Path
 from typing import Any, Iterable
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlsplit, urlunsplit
 
 from tool_runner import ToolError, run_json
 
@@ -95,6 +95,31 @@ def _table_rows(value: Any) -> list[dict[str, Any]]:
             converted.append(mapped)
         return converted
     return []
+
+
+def _plain_url(value: Any) -> str:
+    """Return a URL from either plain text or Feishu's markdown-link rendering."""
+    text = str(value or "").strip()
+    if text.startswith("[") and "](" in text and text.endswith(")"):
+        return text.rsplit("](", 1)[-1][:-1].strip()
+    return text
+
+
+def _normalized_url(value: Any) -> str:
+    """Normalize a full URL for idempotent reruns while retaining its query."""
+    parts = urlsplit(_plain_url(value))
+    return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), parts.path.rstrip("/"), parts.query, ""))
+
+
+def _note_id(value: Any) -> str:
+    """Extract Xiaohongshu's stable note ID, independent of rotating xsec tokens."""
+    path_parts = [part for part in urlsplit(_plain_url(value)).path.split("/") if part]
+    for marker in ("search_result", "explore", "discovery", "note"):
+        if marker in path_parts:
+            index = path_parts.index(marker) + 1
+            if index < len(path_parts) and path_parts[index]:
+                return path_parts[index].lower()
+    return path_parts[-1].lower() if path_parts else _normalized_url(value)
 
 
 def _default_field_names() -> dict[str, str]:
@@ -178,17 +203,16 @@ def _record_id(value: Any) -> str | None:
     return None
 
 
-def _existing_record(config: dict[str, Any], source_url: str) -> str | None:
-    """Return an existing exact-URL record ID, if any."""
+def _matching_record(config: dict[str, Any], source_url: str) -> tuple[str, str] | None:
+    """Return a record with the same stable note ID, if any."""
     source_field = config["fields"]["source_url"]
-    note_key = urlsplit(source_url).path.rstrip("/").rsplit("/", 1)[-1]
+    note_key = _note_id(source_url)
     keyword = (note_key or source_url)[:50]
     request_body = {
         "keyword": keyword,
         "search_fields": [source_field["id"]],
-        "filter": {"logic": "and", "conditions": [[source_field["id"], "==", source_url]]},
         "select_fields": [source_field["id"]],
-        "limit": 10,
+        "limit": 100,
     }
     result = run_json(
         "lark",
@@ -199,10 +223,84 @@ def _existing_record(config: dict[str, Any], source_url: str) -> str | None:
         timeout=120,
     )
     for row in _table_rows(result):
-        value = row.get(source_field["id"], row.get(source_field["name"]))
-        if str(value) == source_url and isinstance(row.get("record_id"), str):
-            return str(row["record_id"])
+        existing_url = _plain_url(row.get(source_field["id"], row.get(source_field["name"])))
+        if _note_id(existing_url) == note_key and isinstance(row.get("record_id"), str):
+            return str(row["record_id"]), existing_url
     return None
+
+
+def _history_records(config: dict[str, Any]) -> list[dict[str, str]]:
+    """Read the complete historical URL index from the configured Base."""
+    source_field = config["fields"]["source_url"]
+    title_field = config["fields"].get("source_title")
+    field_ids = [source_field["id"]]
+    if title_field:
+        field_ids.append(title_field["id"])
+    output: list[dict[str, str]] = []
+    offset = 0
+    while True:
+        command = [
+            "base", "+record-list", "--base-token", config["base_token"],
+            "--table-id", config["table_id"], "--limit", "200", "--offset", str(offset),
+        ]
+        for field_id in field_ids:
+            command.extend(["--field-id", field_id])
+        result = run_json("lark", [*command, "--format", "json", "--as", "user"], timeout=120)
+        rows = _table_rows(result)
+        for row in rows:
+            source_url = _plain_url(row.get(source_field["id"], row.get(source_field["name"])))
+            if not source_url:
+                continue
+            output.append({
+                "note_id": _note_id(source_url),
+                "source_url": source_url,
+                "source_title": str(
+                    row.get(title_field["id"], row.get(title_field["name"], "")) if title_field else ""
+                ).strip(),
+                "record_id": str(row.get("record_id", "")),
+            })
+        has_more = bool(_find_first(result, ("has_more",)))
+        if not has_more or not rows:
+            break
+        offset += len(rows)
+    return output
+
+
+def history(args: argparse.Namespace) -> int:
+    """Export all historical note IDs for candidate-stage deduplication."""
+    config = _refresh_config(_load_config())
+    records = _history_records(config)
+    counts: dict[str, int] = {}
+    for record in records:
+        counts[record["note_id"]] = counts.get(record["note_id"], 0) + 1
+    duplicates = sorted(note_id for note_id, count in counts.items() if count > 1)
+    report = {
+        "exported_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(timespec="seconds"),
+        "count": len(records),
+        "unique_note_ids": len(counts),
+        "duplicate_note_ids": duplicates,
+        "records": records,
+    }
+    output = Path(args.output).resolve()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"ok": True, "output": str(output), "count": len(records), "duplicate_note_ids": duplicates}, ensure_ascii=False, indent=2))
+    return 0
+
+
+def check_url(args: argparse.Namespace) -> int:
+    """Check one candidate URL against the complete configured Base."""
+    config = _refresh_config(_load_config())
+    match = _matching_record(config, args.url)
+    report = {
+        "ok": match is None,
+        "duplicate": match is not None,
+        "note_id": _note_id(args.url),
+        "record_id": match[0] if match else None,
+        "existing_url": match[1] if match else None,
+    }
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 1 if match else 0
 
 
 def _refresh_config(config: dict[str, Any]) -> dict[str, Any]:
@@ -279,7 +377,13 @@ def write(args: argparse.Namespace) -> int:
         raise ValueError("record JSON 必须是对象")
     _validate_input(record)
     config = _refresh_config(_load_config())
-    record_id = _existing_record(config, str(record["source_url"]))
+    match = _matching_record(config, str(record["source_url"]))
+    record_id = match[0] if match else None
+    if match and _normalized_url(match[1]) != _normalized_url(record["source_url"]):
+        raise ValueError(
+            f"历史重复，拒绝写入：笔记 ID {_note_id(record['source_url'])} "
+            f"已存在于飞书记录 {match[0]}"
+        )
     updated_existing = record_id is not None
     payload: dict[str, Any] = {}
     for logical, value in record.items():
@@ -291,7 +395,11 @@ def write(args: argparse.Namespace) -> int:
         command.extend(["--record-id", record_id])
     command.extend(["--json", json.dumps(payload, ensure_ascii=False)])
     result = _lark(command)
-    record_id = record_id or _record_id(result) or _existing_record(config, str(record["source_url"]))
+    if not record_id:
+        record_id = _record_id(result)
+    if not record_id:
+        rematch = _matching_record(config, str(record["source_url"]))
+        record_id = rematch[0] if rematch else None
     if not record_id:
         raise ToolError("飞书写入成功响应中没有 record_id")
     skill_root = Path(__file__).resolve().parent.parent
@@ -369,6 +477,12 @@ def build_parser() -> argparse.ArgumentParser:
     template_parser = commands.add_parser("template")
     template_parser.add_argument("--output", default="record-template.json")
     template_parser.set_defaults(func=template)
+    history_parser = commands.add_parser("history")
+    history_parser.add_argument("--output", required=True)
+    history_parser.set_defaults(func=history)
+    check_parser = commands.add_parser("check-url")
+    check_parser.add_argument("--url", required=True)
+    check_parser.set_defaults(func=check_url)
     return parser
 
 
