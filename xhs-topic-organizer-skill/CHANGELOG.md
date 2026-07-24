@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.1.0 - 2026-07-24
+
+- Added full-table history snapshots before Xiaohongshu candidate collection.
+- Deduplicated by stable Xiaohongshu note ID instead of rotating `xsec_token` URLs.
+- Added candidate URL preflight and a final write barrier for historical duplicates.
+- Added history-aware final verification and checkpoint removal for replaced records.
+
 ## 3.0.1 - 2026-07-23
 
 - Enforced a 500-like minimum using detail-page data.
