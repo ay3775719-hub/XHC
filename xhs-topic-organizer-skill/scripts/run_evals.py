@@ -33,7 +33,7 @@ def main() -> int:
         "name: xhs-topic-organizer-skill" in skill_text,
         "# /xhs-topic-organizer-skill" in skill_text,
         "Required Skills" not in skill_text,
-        "version: 3.0.0" in skill_text,
+        "version: 3.1.0" in skill_text,
         len(skill_text.splitlines()) < 500,
     ]
     if all(checks):
