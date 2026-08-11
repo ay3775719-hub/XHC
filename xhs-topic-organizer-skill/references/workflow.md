@@ -14,14 +14,9 @@ python scripts/run_pipeline.py prepare --job-dir <job-dir> --folders <folder1> <
 复用同一个 job 目录会保留进度，并追加新素材。每组素材有 ASCII 稳定 ID，Windows 下所有
 断点命令都使用这个 ID，避免中文路径编码影响续跑。
 
-配置过飞书后，在任何搜索之前导出全表历史作品索引：
-
-```powershell
-python scripts/feishu_client.py history --output <job-dir>/history-before-write.json
-```
-
-候选以小红书稳定笔记 ID 去重，不以会变化的 `xsec_token` 去重。历史索引中的作品不再
-抓详情、不再下载封面，也不能换一个 token 后重复写入。
+候选以小红书稳定笔记 ID 去重，不以会变化的 `xsec_token` 去重。本批次和 `job.json`
+中的已完成记录先做本地去重；不再把飞书全表历史导出作为搜索前置步骤。旧表重复由写入
+客户端实时检查，同一笔记即使 token 改变也不会新增第二条。
 
 ## 2. 查看素材
 
@@ -105,7 +100,7 @@ python scripts/run_pipeline.py checkpoint --job-dir <job-dir> --material-id <id>
 
 ```powershell
 python scripts/run_pipeline.py verify --records <records.json> `
-  --history <job-dir>/history-before-write.json --expected-per-material 5
+  --expected-per-material 5
 ```
 
 本地通过后仍以飞书回读为最终证明，因为本地 JSON 不能证明附件已经被飞书接受。

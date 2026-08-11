@@ -9,9 +9,9 @@ description: >-
 license: MIT
 metadata:
   author: ay3775719
-  version: 3.1.0
+  version: 3.1.1
   created: 2026-07-09
-  last_reviewed: 2026-07-24
+  last_reviewed: 2026-08-11
   review_interval_days: 90
   dependencies:
     - url: https://www.npmjs.com/package/@jackwener/opencli
@@ -22,7 +22,7 @@ metadata:
       type: npm-runtime-installed-by-bootstrap
 provenance:
   maintainer: ay3775719
-  version: 3.1.0
+  version: 3.1.1
   created: 2026-07-09
   source_references:
     - validated Xiaohongshu-to-Feishu workflow
@@ -74,11 +74,9 @@ Bridge；首次写飞书时，用户需完成自己的飞书授权。不要复�
    `references/selection-rules.md`。
 2. 运行 `python scripts/bootstrap.py doctor`；只在缺组件时运行 `install`。
 3. 运行 `python scripts/run_pipeline.py prepare` 创建或恢复 `job.json`。
-4. 运行 `python scripts/feishu_client.py history --output <job-dir>/history-before-write.json`
-   导出飞书全表历史笔记 ID；这一步必须在搜索和抓详情之前完成。
-5. 多组素材先运行 `scripts/make_contact_sheet.ps1`，并实际查看联系表或代表帧。
-6. 为每组写出素材画像和两个宽而准确的搜索词，再开始搜索。
-7. 若已有任务进度，从首个未完成步骤继续，禁止重复写入已完成记录。
+4. 多组素材先运行 `scripts/make_contact_sheet.ps1`，并实际查看联系表或代表帧。
+5. 为每组写出素材画像和两个宽而准确的搜索词，再开始搜索。
+6. 若已有任务进度，从首个未完成步骤继续，禁止重复写入已完成记录。
 
 ## Material Gate
 
@@ -95,6 +93,9 @@ Bridge；首次写飞书时，用户需完成自己的飞书授权。不要复�
 短裙不能当成长裙，旗袍不能凭氛围猜测。不确定时查看更多图片或抽取视频帧。
 当素材呈现轻熟、利落、冷艳或成熟姐姐感时，可将 `姐感穿搭` 与真实服装品类或场景组合
 成宽词，例如 `姐感穿搭 黑色短裙`。甜妹、学生感或休闲素材不得强行套用该词。
+黑丝、白丝等袜装属于优先匹配项而非唯一硬条件：当对应关键词的高数据笔记不足时，可改用
+`姐感穿搭` 或 `辣妹穿搭` 扩展检索，但仍须保留真实的短裙/短连体品类、主色、材质和拍摄场景；
+不得为了凑满五条而用长裙、长裤或风格明显不相干的素材替代。
 
 ## Xiaohongshu Search
 
@@ -110,8 +111,8 @@ python scripts/xhs_client.py cover --url "<完整链接>" --output cover.webp
 有多个浏览器配置时给命令加 `--profile <name>`。每组使用两个宽词，每批最多两组，默认
 每组保留五篇，优先近 183 天，且详情页点赞不得低于 500。低于门槛的候选直接淘汰，
 不足五篇时继续用准确的宽词搜索，不得降低门槛凑数。小红书稳定笔记 ID 是去重键；
-`xsec_token` 改变不代表新作品。候选必须与飞书全表历史索引比对，历史里抓过的作品直接
-淘汰，不再打开详情或写入。搜索结果页不能代替详情页。
+`xsec_token` 改变不代表新作品。本批次和当前任务进度必须按稳定 ID 去重；飞书旧记录由
+写入客户端实时查重，不再把导出全表历史作为每次任务的前置步骤。搜索结果页不能代替详情页。
 
 内置客户端强制低频访问并识别验证码/安全限制。出现限制时立即暂停，保留 `job.json`，
 等待用户手动处理。不得换号轮询、伪装真人或绕过平台限制。
@@ -136,7 +137,6 @@ python scripts/xhs_client.py cover --url "<完整链接>" --output cover.webp
 
 ```powershell
 python scripts/feishu_client.py configure --url "<飞书多维表格 URL>"
-python scripts/feishu_client.py history --output history-before-write.json
 ```
 
 准备一条使用逻辑字段名的 JSON，然后执行：
@@ -154,7 +154,7 @@ python scripts/feishu_client.py write --record record.json `
 
 每条必须同时满足：
 
-- 稳定笔记 ID 在本批次和飞书全表历史中均不重复；
+- 稳定笔记 ID 在本批次中不重复，且写入客户端未创建重复记录；
 - 收藏数已核验；
 - 有真实标签或精确的无公开标签标记；
 - “封面图”是图片附件；
@@ -167,7 +167,7 @@ python scripts/feishu_client.py write --record record.json `
 
 ```powershell
 python scripts/run_pipeline.py verify --records records.json `
-  --history history-before-write.json --expected-per-material 5
+  --expected-per-material 5
 ```
 
 只有所有目标素材各有五条合格记录才算完成。平台限制导致中断时，报告已完成组、未完成组和
