@@ -1,6 +1,5 @@
 ---
 name: xhs-topic-organizer-skill
-activation: /xhs-topic-organizer-skill
 description: >-
   自包含的小红书服装与写真选题工作流。查看本地图片或视频，识别服装版型、长短、颜色、
   场景、姿势和氛围；在小红书低频查找近期高互动对标，读取详情页真实标题、作者、日期、
@@ -20,14 +19,6 @@ metadata:
     - url: https://www.npmjs.com/package/@larksuite/cli
       name: Lark CLI
       type: npm-runtime-installed-by-bootstrap
-provenance:
-  maintainer: ay3775719
-  version: 3.1.1
-  created: 2026-07-09
-  source_references:
-    - validated Xiaohongshu-to-Feishu workflow
-    - OpenCLI public command interface
-    - Lark CLI public command interface
 ---
 # /xhs-topic-organizer-skill - 自动整理小红书选题
 
