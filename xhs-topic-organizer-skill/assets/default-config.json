@@ -9,7 +9,7 @@
   "preferred_max_age_days": 183,
   "minimum_likes": 500,
   "deduplicate_by_stable_note_id": true,
-  "require_history_snapshot_before_search": true,
+  "require_history_snapshot_before_search": false,
   "minimum_request_interval_seconds": 3,
   "platform": "xiaohongshu",
   "no_public_tags_text": "无公开标签（正文无#标签）",

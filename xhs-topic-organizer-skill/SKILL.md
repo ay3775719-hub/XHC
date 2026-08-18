@@ -8,9 +8,9 @@ description: >-
 license: MIT
 metadata:
   author: ay3775719
-  version: 3.1.1
+  version: 3.1.2
   created: 2026-07-09
-  last_reviewed: 2026-08-11
+  last_reviewed: 2026-08-18
   review_interval_days: 90
   dependencies:
     - url: https://www.npmjs.com/package/@jackwener/opencli
