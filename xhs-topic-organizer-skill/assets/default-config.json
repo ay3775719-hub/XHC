@@ -33,6 +33,7 @@
       "rewritten_title": "给你的改写标题",
       "material_description": "适合你的素材",
       "priority": "优先级",
+      "status": "状态",
       "source_url": "作品链接",
       "real_tags": "真实标签",
       "cover_url": "封面",

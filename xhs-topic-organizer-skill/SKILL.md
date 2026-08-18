@@ -8,7 +8,7 @@ description: >-
 license: MIT
 metadata:
   author: ay3775719
-  version: 3.1.2
+  version: 3.1.3
   created: 2026-07-09
   last_reviewed: 2026-08-18
   review_interval_days: 90
@@ -139,7 +139,8 @@ python scripts/feishu_client.py write --record record.json `
 
 客户端会实时解析 Base token、读取字段结构、按稳定笔记 ID 查重、创建或更新记录、上传
 “封面图”和“我的视频素材封面”，最后回读验收。同一笔记即使 URL token 不同也会拒绝
-新增。字段规范见 `references/feishu-schema.md`。
+新增。每条新写入记录默认设置 `状态=未发`；发布后再改为 `已发`。字段规范见
+`references/feishu-schema.md`。
 
 ## Completion Gate
 
@@ -150,6 +151,7 @@ python scripts/feishu_client.py write --record record.json `
 - 有真实标签或精确的无公开标签标记；
 - “封面图”是图片附件；
 - “我的视频素材封面”是图片附件；
+- “状态”已标记为“未发”；
 - 有素材画像、匹配理由和自然改写标题；
 - 服装分类与用户素材一致。
 

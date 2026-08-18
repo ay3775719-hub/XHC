@@ -32,6 +32,7 @@ REQUIRED_LOGICAL = {
     "why_fit",
     "rewritten_title",
     "material_description",
+    "status",
 }
 
 
@@ -375,6 +376,7 @@ def write(args: argparse.Namespace) -> int:
     record = json.loads(record_path.read_text(encoding="utf-8"))
     if not isinstance(record, dict):
         raise ValueError("record JSON 必须是对象")
+    record.setdefault("status", "未发")
     _validate_input(record)
     config = _refresh_config(_load_config())
     match = _matching_record(config, str(record["source_url"]))
@@ -452,6 +454,7 @@ def template(args: argparse.Namespace) -> int:
         "rewritten_title": "像真人说出口的改写标题",
         "material_description": "素材编号：服装、场景、姿势、氛围。",
         "priority": "高",
+        "status": "未发",
         "source_url": "https://www.xiaohongshu.com/search_result/...?...xsec_token=...",
         "real_tags": "无公开标签（正文无#标签）",
         "cover_url": "https://sns-webpic...",
